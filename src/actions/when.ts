@@ -8,6 +8,8 @@ import type * as v from 'valibot';
  * @param condition - When `true`, `ifAction` is returned; when `false`, `elseAction` is returned.
  * @param ifAction - The action to apply when `condition` is `true`.
  * @param elseAction - The action to apply when `condition` is `false`.
+ *
+ * @returns `ifAction` or `elseAction`, depending on `condition`.
  */
 export function when<TInput>(
   condition: boolean,

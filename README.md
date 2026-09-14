@@ -53,33 +53,32 @@ is in your runtime, then you do not need to install `temporal-polyfill`
 
 ## Message contract
 
-Every schema builder in this package is overloaded on the shape of the `messages` argument you pass it:
+Every schema builder in this package takes an optional `message` string as its first argument, followed by any
+number of additional Valibot actions applied to the coerced value:
 
-| Type                   | Shape                                                   | Effect                                                                                          |
-| ---------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `FormWrongTypeMessage` | `{ wrongTypeMessage: string }`                          | Builds the **nullable** variant - `undefined`/`null` input is allowed and normalized to `null`. |
-| `FormRequiredMessage`  | `{ wrongTypeMessage: string; requiredMessage: string }` | Builds the **required** variant - `undefined`/`null` input fails with `requiredMessage`.        |
+```ts
+schema(message?: string, ...actions: PipeAction[])
+```
 
-`isFormRequiredMessage(messages)` is the type guard each schema builder uses internally to pick a variant (it narrows
-to `FormRequiredMessage` when `requiredMessage` is present) - it's exported in case you want the same branching in
-your own code.
+`message` overrides the error text used when the input can't be coerced to the schema's type. All schemas built by
+this package are **nullable** - `undefined`/`null` input (and, where noted, blank input) is accepted and normalized
+to `null` rather than rejected.
+
+To require a value, pipe the schema through [`toNonNullable`](#tononnullable--tononnullish) (or `toNonNullish`, if
+you also want to reject `undefined` distinctly):
 
 ```ts
 import * as v from 'valibot';
 import * as f from '@thaz/form-util';
 
 // nullable: succeeds with `null` for blank input
-f.string({ wrongTypeMessage: 'Must be a string' });
+f.string('Must be a string');
 
-// required: fails for blank input
-f.string({ wrongTypeMessage: 'Must be a string', requiredMessage: 'This field is required' });
+// required: fails for `null` input
+v.pipe(f.string('Must be a string'), f.toNonNullable('This field is required'));
 
 // additional validation is available to the final output type on each schema builder
-f.string(
-  { wrongTypeMessage: 'Must be a string', requiredMessage: 'This field is required' },
-  v.minLength(3),
-  v.maxLength(20),
-);
+v.pipe(f.string('Must be a string', v.minLength(3), v.maxLength(20)), f.toNonNullable('This field is required'));
 ```
 
 ---
@@ -90,20 +89,18 @@ f.string(
 import * as v from 'valibot';
 import * as f from '@thaz/form-util';
 
-const nameSchema = f.string(
-  { wrongTypeMessage: 'Must be a string', requiredMessage: 'Name is required' },
-  v.minLength(1),
-);
-const ageSchema = f.number({ wrongTypeMessage: 'Must be a number' }, v.minValue(0));
+const nameSchema = v.pipe(f.string('Must be a string', v.minLength(1)), f.toNonNullable('Name is required'));
+const ageSchema = f.number('Must be a number', v.minValue(0));
 
 v.parse(nameSchema, '  Ada  '); // -> "Ada" (trimmed)
 v.parse(ageSchema, undefined); // -> null
 ```
 
-| Schema        | Accepts/transforms            | Output   | Notes                                                                        |
-| ------------- | ----------------------------- | -------- | ---------------------------------------------------------------------------- |
-| `string(...)` | `null`, `undefined`, `string` | `string` | Output is automatically trimmed; blank/whitespace-only input becomes `null`. |
-| `number(...)` | `null`, `undefined`, `number` | `number` |                                                                              |
+| Schema         | Accepts/transforms                                                             | Output            | Notes                                                                                                      |
+| -------------- | ------------------------------------------------------------------------------ | ----------------- | ---------------------------------------------------------------------------------------------------------- |
+| `string(...)`  | `null`, `undefined`, `string`                                                  | `string \| null`  | Output is automatically trimmed; blank/whitespace-only input becomes `null`.                               |
+| `number(...)`  | `null`, `undefined`, `number`, `string` representing a finite number           | `number \| null`  | Numeric strings are coerced to `number`; the value must be finite.                                         |
+| `boolean(...)` | `null`, `undefined`, `boolean`, common truthy/falsy strings (case-insensitive) | `boolean \| null` | Accepts `yes`/`no`, `y`/`n`, `true`/`false`, `1`/`0`, `on`/`off` as strings and coerces them to `boolean`. |
 
 ---
 
@@ -120,10 +117,13 @@ import * as t from '@thaz/temporal-util/valibot';
 import * as v from 'valibot';
 import * as f from '@thaz/form-util';
 
-const startDateSchema = f.plainDate(
-  { wrongTypeMessage: 'Must be a date', requiredMessage: 'Start date is required' },
-  t.temporalMinValue(Temporal.PlainDate.from('2024-01-01')),
-  t.temporalMaxValue(Temporal.PlainDate.from('2025-01-01')),
+const startDateSchema = v.pipe(
+  f.plainDate(
+    'Must be a date',
+    t.temporalMinValue(Temporal.PlainDate.from('2024-01-01')),
+    t.temporalMaxValue(Temporal.PlainDate.from('2025-01-01')),
+  ),
+  f.toNonNullable('Start date is required'),
 );
 
 v.parse(startDateSchema, Temporal.PlainDate.from('2024-06-01'));
@@ -137,8 +137,33 @@ v.parse(startDateSchema, Temporal.PlainDate.from('2024-06-01'));
 | `plainDate(...)`     | `Temporal.ZonedDateTime` / `Temporal.PlainDateTime` / `Temporal.PlainDate` / `@internationalized/date` `ZonedDateTime` / `@internationalized/date` `CalendarDateTime` / `@internationalized/date` `CalendarDate` | `Temporal.PlainDate`     |
 | `plainTime(...)`     | `Temporal.ZonedDateTime` / `Temporal.PlainDateTime` / `Temporal.PlainTime` / `@internationalized/date` `ZonedDateTime` / `@internationalized/date` `CalendarDateTime` / `@internationalized/date` `Time`         | `Temporal.PlainTime`     |
 
-All five also accept `null` and `undefined` as input (mapped to `null` in the nullable variant, or rejected with
-`requiredMessage` in the required variant).
+All five also accept `null` and `undefined` as input, normalized to `null` - pipe through
+[`toNonNullable`/`toNonNullish`](#tononnullable--tononnullish) to require a value.
+
+---
+
+## `toNonNullable` / `toNonNullish`
+
+Every schema in this package is nullable by default. `toNonNullable` and `toNonNullish` are pipe actions you compose
+with a schema to require a value:
+
+- `f.toNonNullable(message?)` - fails when the value is `null`.
+- `f.toNonNullish(message?)` - fails when the value is `null` or `undefined`.
+
+Since every schema in this package already normalizes `undefined` to `null`, the two behave the same way in
+practice against this package's schemas; `toNonNullish` is provided for use against schemas from elsewhere (e.g.
+plain Valibot schemas) that may still produce `undefined`.
+
+```ts
+import * as v from 'valibot';
+import * as f from '@thaz/form-util';
+
+const requiredName = v.pipe(f.string('Must be a string'), f.toNonNullable('Name is required'));
+
+v.parse(requiredName, 'Ada'); // -> "Ada"
+v.parse(requiredName, undefined); // throws - "Name is required"
+v.parse(requiredName, null); // throws - "Name is required"
+```
 
 ---
 
@@ -161,6 +186,37 @@ v.parse(buildQuantitySchema(false), 5); // 5
 
 `when` only accepts actions that validate without changing the value's type (`v.GenericPipeAction<TInput, TInput>`).
 It cannot be used to select between two transformations.
+
+---
+
+## `@thaz/form-util/util`
+
+A separate subpath export with helpers for converting between `Temporal` values and
+[`@internationalized/date`](https://react-spectrum.adobe.com/internationalized/date/index.html) values - useful when
+a component (e.g. a React Aria date field) needs an `@internationalized/date` value derived from a `Temporal` value
+managed by your form state, or vice versa.
+
+```ts
+import { Temporal } from 'temporal-polyfill';
+import { temporalToInternationalizedDate, internationalizedToTemporalDate } from '@thaz/form-util/util';
+
+const calendarDate = temporalToInternationalizedDate(Temporal.PlainDate.from('2024-06-01'));
+const plainDate = internationalizedToTemporalDate(calendarDate);
+```
+
+Functions:
+
+| Function                              | Converts                                                                                          |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `temporalToInternationalizedDateTime` | `Temporal.PlainDateTime`/`Temporal.ZonedDateTime` -> `@internationalized/date` `CalendarDateTime` |
+| `temporalToInternationalizedDate`     | `Temporal.PlainDate`/`Temporal.ZonedDateTime` -> `@internationalized/date` `CalendarDate`         |
+| `temporalToInternationalizedTime`     | `Temporal.PlainTime`/`Temporal.ZonedDateTime` -> `@internationalized/date` `Time`                 |
+| `internationalizedToTemporalDateTime` | `@internationalized/date` `CalendarDateTime`/`ZonedDateTime` -> `Temporal.PlainDateTime`          |
+| `internationalizedToTemporalDate`     | `@internationalized/date` `CalendarDate`/`ZonedDateTime` -> `Temporal.PlainDate`                  |
+| `internationalizedToTemporalTime`     | `@internationalized/date` `Time`/`ZonedDateTime` -> `Temporal.PlainTime`                          |
+
+Each function also exports a matching input/output type (e.g. `TemporalDateValue`, `InternationalizedDateValue`,
+`MapTemporalToInternationalizedDate`) for typing values that flow through these conversions.
 
 ---
 
