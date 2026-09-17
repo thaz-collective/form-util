@@ -1,6 +1,6 @@
 import type { BaseIssue, ErrorMessage, BaseSchema, OutputDataset } from 'valibot';
 import { CalendarDateTime } from '@internationalized/date';
-import { _getStandardProps, _addIssue } from 'valibot';
+import { _standardSchema, _addIssue } from 'valibot';
 
 /**
  * Issue raised when the input is not a {@link CalendarDateTime} instance.
@@ -46,16 +46,13 @@ export function internationalizedCalendarDateTime<
 export function internationalizedCalendarDateTime(
   message?: ErrorMessage<InternationalizedCalendarDateTimeIssue>,
 ): InternationalizedCalendarDateTimeSchema<ErrorMessage<InternationalizedCalendarDateTimeIssue> | undefined> {
-  return {
+  return _standardSchema({
     kind: 'schema',
     type: 'internationalized_calendar_date_time',
     reference: internationalizedCalendarDateTime,
     expects: '@internationalized/date.CalendarDateTime',
     async: false,
     message,
-    get '~standard'() {
-      return _getStandardProps(this);
-    },
     '~run'(dataset, config) {
       if (dataset.value instanceof CalendarDateTime) {
         // @ts-expect-error We expect this here. As noted in valibot documentation this code is correct but simplifies the types
@@ -68,5 +65,5 @@ export function internationalizedCalendarDateTime(
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion typescript/no-unsafe-return
       return dataset as OutputDataset<CalendarDateTime, InternationalizedCalendarDateTimeIssue>;
     },
-  };
+  });
 }

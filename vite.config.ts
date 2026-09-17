@@ -2,7 +2,7 @@ import { defineConfig } from 'vite-plus';
 import { externalizeDeps } from 'vite-plugin-externalize-deps';
 
 import { oxfmtConfig } from '@thaz/oxfmt-config';
-import { nativeConfig, libraryCodeConfigRules } from '@thaz/oxlint-config';
+import { nativeConfig } from '@thaz/oxlint-config';
 
 export default defineConfig({
   staged: {
@@ -103,10 +103,6 @@ export default defineConfig({
     options: {
       typeAware: true,
       typeCheck: true,
-    },
-    rules: {
-      ...libraryCodeConfigRules.rules,
-      'import/no-default-export': 'off',
     },
   },
 });
