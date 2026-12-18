@@ -92,6 +92,7 @@ describe('nullable variant', () => {
 
   test('passes extra string actions', () => {
     const schemaWithAction = string(wrongTypeMessage, v.minLength(3, 'too short'));
+
     expect(v.safeParse(schemaWithAction, 'hi')).toMatchObject({ success: false, output: 'hi' });
     expect(v.safeParse(schemaWithAction, 'hey')).toMatchObject({ success: true, output: 'hey' });
   });

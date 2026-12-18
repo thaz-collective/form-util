@@ -35,7 +35,7 @@ export function internationalizedTime(): InternationalizedTimeSchema<undefined>;
  * Creates a schema that validates {@link Time} instances. Any other value type
  * produces an {@link InternationalizedTimeIssue}.
  *
- * @param message The error message used when validation fails.
+ * @param message - The error message used when validation fails.
  *
  * @returns A schema representing {@link Time}.
  */

@@ -35,7 +35,7 @@ export function internationalizedCalendarDate(): InternationalizedCalendarDateSc
  * Creates a schema that validates {@link CalendarDate} instances. Any other value type
  * produces an {@link InternationalizedCalendarDateIssue}.
  *
- * @param message The error message used when validation fails.
+ * @param message - The error message used when validation fails.
  *
  * @returns A schema representing {@link CalendarDate}.
  */

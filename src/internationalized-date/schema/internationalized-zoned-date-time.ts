@@ -35,7 +35,7 @@ export function internationalizedZonedDateTime(): InternationalizedZonedDateTime
  * Creates a schema that validates {@link ZonedDateTime} instances. Any other value type
  * produces an {@link InternationalizedZonedDateTimeIssue}.
  *
- * @param message The error message used when validation fails.
+ * @param message - The error message used when validation fails.
  *
  * @returns A schema representing {@link ZonedDateTime}.
  */

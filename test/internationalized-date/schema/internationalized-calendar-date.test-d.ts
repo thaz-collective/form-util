@@ -13,6 +13,7 @@ describe('internationalizedCalendarDate', () => {
   describe('should return schema object', () => {
     test('with undefined message', () => {
       type Schema = InternationalizedCalendarDateSchema<undefined>;
+
       expectTypeOf(internationalizedCalendarDate()).toEqualTypeOf<Schema>();
       expectTypeOf(internationalizedCalendarDate(undefined)).toEqualTypeOf<Schema>();
     });

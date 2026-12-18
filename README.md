@@ -68,8 +68,9 @@ To require a value, pipe the schema through [`toNonNullable`](#tononnullable--to
 you also want to reject `undefined` distinctly):
 
 ```ts
-import * as v from 'valibot';
 import * as f from '@thaz/form-util';
+
+import * as v from 'valibot';
 
 // nullable: succeeds with `null` for blank input
 f.string('Must be a string');
@@ -86,8 +87,9 @@ v.pipe(f.string('Must be a string', v.minLength(3), v.maxLength(20)), f.toNonNul
 ## Primitive schemas
 
 ```ts
-import * as v from 'valibot';
 import * as f from '@thaz/form-util';
+
+import * as v from 'valibot';
 
 const nameSchema = v.pipe(f.string('Must be a string', v.minLength(1)), f.toNonNullable('Name is required'));
 const ageSchema = f.number('Must be a number', v.minValue(0));
@@ -112,10 +114,11 @@ the component and not passed directly to the schema. Supports additional validat
 by [`@thaz/temporal-util`](https://github.com/thaz-collective/temporal-util).
 
 ```ts
-import { Temporal } from 'temporal-polyfill';
-import * as t from '@thaz/temporal-util/valibot';
-import * as v from 'valibot';
 import * as f from '@thaz/form-util';
+import * as t from '@thaz/temporal-util/valibot';
+
+import { Temporal } from 'temporal-polyfill';
+import * as v from 'valibot';
 
 const startDateSchema = v.pipe(
   f.plainDate(
@@ -155,8 +158,9 @@ practice against this package's schemas; `toNonNullish` is provided for use agai
 plain Valibot schemas) that may still produce `undefined`.
 
 ```ts
-import * as v from 'valibot';
 import * as f from '@thaz/form-util';
+
+import * as v from 'valibot';
 
 const requiredName = v.pipe(f.string('Must be a string'), f.toNonNullable('Name is required'));
 
@@ -173,8 +177,9 @@ Selects between two non-transforming pipe actions based on a runtime condition, 
 under certain form state (e.g. a field that's only required when a sibling checkbox is checked).
 
 ```ts
-import * as v from 'valibot';
 import * as f from '@thaz/form-util';
+
+import * as v from 'valibot';
 
 function buildQuantitySchema(hasMinimumOrder: boolean) {
   return v.pipe(v.number(), f.when(hasMinimumOrder, v.minValue(10), v.minValue(1)));
@@ -197,8 +202,9 @@ a component (e.g. a React Aria date field) needs an `@internationalized/date` va
 managed by your form state, or vice versa.
 
 ```ts
-import { Temporal } from 'temporal-polyfill';
 import { temporalToInternationalizedDate, internationalizedToTemporalDate } from '@thaz/form-util/util';
+
+import { Temporal } from 'temporal-polyfill';
 
 const calendarDate = temporalToInternationalizedDate(Temporal.PlainDate.from('2024-06-01'));
 const plainDate = internationalizedToTemporalDate(calendarDate);

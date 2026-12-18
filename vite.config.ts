@@ -1,48 +1,38 @@
 import { defineConfig } from 'vite-plus';
-import { externalizeDeps } from 'vite-plugin-externalize-deps';
 
 import { oxfmtConfig } from '@thaz/oxfmt-config';
-import { nativeConfig } from '@thaz/oxlint-config';
+import {
+  base,
+  jsPluginVitePlusPluginEntry,
+  jsPluginVitePlusDummyRuleMap,
+  libraryCodeOverride,
+} from '@thaz/oxlint-config';
 
+// https://viteplus.dev/config/
 export default defineConfig({
+  // https://viteplus.dev/guide/commit-hooks
+  // https://viteplus.dev/config/staged
   staged: {
-    '*.{js,ts,tsx}': 'vp check --fix',
+    '*': 'vpr check:fix --no-error-on-unmatched-pattern',
   },
+
+  // https://viteplus.dev/config/run
+  // https://viteplus.dev/guide/run
   run: {
-    cache: {
-      scripts: false,
-      tasks: true,
-    },
-    tasks: {
-      build: {
-        command: 'vp pack',
-        input: [{ auto: true }, '!coverage/**'],
-      },
-      test: {
-        command: 'vp test',
-        input: [{ auto: true }, '!coverage/**'],
-      },
-      check: {
-        command: 'vp check',
-        input: [{ auto: true }, '!coverage/**'],
-      },
-      fmt: {
-        command: 'vp fmt',
-        input: [{ auto: true }, '!coverage/**'],
-      },
-      lint: {
-        command: 'vp lint',
-        input: [{ auto: true }, '!coverage/**'],
-      },
-    },
+    cache: true,
   },
+
   resolve: {
     tsconfigPaths: true,
   },
-  plugins: [externalizeDeps()],
+
+  // https://viteplus.dev/config/pack
+  // https://viteplus.dev/guide/pack
   pack: {
     dts: {
-      build: true,
+      tsc: {
+        build: true,
+      },
     },
     outputOptions: {
       preserveModules: true,
@@ -64,8 +54,10 @@ export default defineConfig({
       },
     },
   },
+
+  // https://viteplus.dev/config/test
+  // https://viteplus.dev/guide/test
   test: {
-    setupFiles: ['test/setup.ts'],
     coverage: {
       enabled: true,
       include: ['src/**/*.ts'],
@@ -97,12 +89,22 @@ export default defineConfig({
       },
     ],
   },
+
+  // https://viteplus.dev/guide/check
+  // https://viteplus.dev/config/fmt
+  // https://viteplus.dev/guide/fmt
   fmt: oxfmtConfig,
+
+  // https://viteplus.dev/guide/check
+  // https://viteplus.dev/config/lint
+  // https://viteplus.dev/guide/lint
   lint: {
-    extends: [nativeConfig],
-    options: {
-      typeAware: true,
-      typeCheck: true,
+    ...base,
+    jsPlugins: [jsPluginVitePlusPluginEntry],
+    rules: {
+      ...base.rules,
+      ...jsPluginVitePlusDummyRuleMap,
     },
+    overrides: [...(base.overrides ?? []), libraryCodeOverride],
   },
 });

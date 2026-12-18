@@ -113,6 +113,7 @@ describe('nullable variant', () => {
 
     test('rejects an unrecognized ZonedDateTime time zone (conversion throws)', () => {
       const value = new ZonedDateTime(2024, 1, 1, 'Not/AZone', 0, 0, 0, 0);
+
       expect(v.safeParse(schema, value)).toMatchObject({
         success: false,
         output: value,
@@ -166,6 +167,7 @@ describe('nullable variant', () => {
 
     test('rejects other Temporal types - PlainDateTime', () => {
       const value = Temporal.PlainDateTime.from(aZonedDateTime.toString());
+
       expect(v.safeParse(schema, value)).toMatchObject({
         success: false,
         output: value,
@@ -180,6 +182,7 @@ describe('nullable variant', () => {
 
     test('rejects other Temporal types - PlainDate', () => {
       const value = Temporal.PlainDate.from(aZonedDateTime.toString());
+
       expect(v.safeParse(schema, value)).toMatchObject({
         success: false,
         output: value,
@@ -194,6 +197,7 @@ describe('nullable variant', () => {
 
     test('rejects other Temporal types - PlainTime', () => {
       const value = Temporal.PlainTime.from(aZonedDateTime.toString());
+
       expect(v.safeParse(schema, value)).toMatchObject({
         success: false,
         output: value,
@@ -212,6 +216,7 @@ describe('nullable variant', () => {
     const schemaWithAction = instant(wrongTypeMessage, t.temporalMinValue(min));
     const early = Temporal.Instant.fromEpochMilliseconds(1_000_000);
     const late = Temporal.Instant.fromEpochMilliseconds(3_000_000);
+
     expect(v.safeParse(schemaWithAction, early)).toMatchObject({ success: false, output: early });
     expect(v.safeParse(schemaWithAction, late)).toMatchObject({ success: true, output: late });
   });

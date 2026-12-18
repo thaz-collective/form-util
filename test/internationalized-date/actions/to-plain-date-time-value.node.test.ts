@@ -32,6 +32,7 @@ describe('should return action object', () => {
 
   test('with function message', () => {
     const message = () => 'message';
+
     expect(toPlainDateTime(message)).toStrictEqual({
       kind: 'transformation',
       type: 'to_plain_date_time',
@@ -48,6 +49,7 @@ describe('should transform to Temporal.PlainDateTime', () => {
 
   test('converts a ZonedDateTime with UTC timezone', () => {
     const value = new ZonedDateTime(2024, 1, 15, 'UTC', 0, 10, 30, 0);
+
     expect(action['~run']({ typed: true, value }, {})).toStrictEqual({
       typed: true,
       value: Temporal.ZonedDateTime.from(value.toString()).toPlainDateTime(),
@@ -56,6 +58,7 @@ describe('should transform to Temporal.PlainDateTime', () => {
 
   test('converts a ZonedDateTime with named timezone', () => {
     const value = new ZonedDateTime(2024, 6, 15, 'America/Chicago', -5 * 60 * 60 * 1000, 12, 0, 0);
+
     expect(action['~run']({ typed: true, value }, {})).toStrictEqual({
       typed: true,
       value: Temporal.ZonedDateTime.from(value.toString()).toPlainDateTime(),
@@ -64,6 +67,7 @@ describe('should transform to Temporal.PlainDateTime', () => {
 
   test('converts a CalendarDateTime', () => {
     const value = new CalendarDateTime(2024, 6, 15, 10, 30, 0);
+
     expect(action['~run']({ typed: true, value }, {})).toStrictEqual({
       typed: true,
       value: Temporal.PlainDateTime.from(value.toString()),
@@ -72,6 +76,7 @@ describe('should transform to Temporal.PlainDateTime', () => {
 
   test('passes through an existing Temporal.PlainDateTime', () => {
     const value = Temporal.PlainDateTime.from('2024-06-15T10:30:00');
+
     expect(action['~run']({ typed: true, value }, {})).toStrictEqual({ typed: true, value });
   });
 });
@@ -110,6 +115,7 @@ describe('should return dataset with issues', () => {
 
   test('for plain objects', () => {
     const value = {};
+
     expect(action['~run']({ typed: true, value }, {})).toStrictEqual({
       typed: false,
       value,
@@ -119,6 +125,7 @@ describe('should return dataset with issues', () => {
 
   test('for strings', () => {
     const value = '2024-06-15T10:30:00';
+
     expect(action['~run']({ typed: true, value }, {})).toStrictEqual({
       typed: false,
       value,
@@ -128,6 +135,7 @@ describe('should return dataset with issues', () => {
 
   test('for numbers', () => {
     const value = 0;
+
     expect(action['~run']({ typed: true, value }, {})).toStrictEqual({
       typed: false,
       value,
@@ -137,6 +145,7 @@ describe('should return dataset with issues', () => {
 
   test('for Temporal.Instant', () => {
     const value = Temporal.Instant.fromEpochMilliseconds(0);
+
     expect(action['~run']({ typed: true, value }, {})).toStrictEqual({
       typed: false,
       value,
@@ -146,6 +155,7 @@ describe('should return dataset with issues', () => {
 
   test('for Temporal.PlainDate', () => {
     const value = Temporal.PlainDate.from('2024-01-01');
+
     expect(action['~run']({ typed: true, value }, {})).toStrictEqual({
       typed: false,
       value,
@@ -155,6 +165,7 @@ describe('should return dataset with issues', () => {
 
   test('for Temporal.PlainTime', () => {
     const value = Temporal.PlainTime.from('10:00:00');
+
     expect(action['~run']({ typed: true, value }, {})).toStrictEqual({
       typed: false,
       value,
@@ -164,6 +175,7 @@ describe('should return dataset with issues', () => {
 
   test('for @internationalized/date CalendarDate', () => {
     const value = new CalendarDate(2024, 1, 1);
+
     expect(action['~run']({ typed: true, value }, {})).toStrictEqual({
       typed: false,
       value,
@@ -173,6 +185,7 @@ describe('should return dataset with issues', () => {
 
   test('for @internationalized/date Time', () => {
     const value = new Time(10, 0, 0);
+
     expect(action['~run']({ typed: true, value }, {})).toStrictEqual({
       typed: false,
       value,
@@ -182,6 +195,7 @@ describe('should return dataset with issues', () => {
 
   test('for a ZonedDateTime with an unrecognized time zone (conversion throws)', () => {
     const value = new ZonedDateTime(2024, 1, 1, 'Not/AZone', 0, 0, 0, 0);
+
     expect(action['~run']({ typed: true, value }, {})).toStrictEqual({
       typed: false,
       value,

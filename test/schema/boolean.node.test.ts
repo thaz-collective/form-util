@@ -81,6 +81,7 @@ describe('nullable variant', () => {
       wrongTypeMessage,
       v.check((value) => value, 'must be true'),
     );
+
     expect(v.safeParse(schemaWithAction, false)).toMatchObject({ success: false, output: false });
     expect(v.safeParse(schemaWithAction, true)).toMatchObject({ success: true, output: true });
   });

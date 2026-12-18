@@ -120,12 +120,14 @@ describe('nullable variant', () => {
 
   test('passes extra number actions', () => {
     const schemaWithAction = number(wrongTypeMessage, v.minValue(10, 'too small'));
+
     expect(v.safeParse(schemaWithAction, 5)).toMatchObject({ success: false, output: 5 });
     expect(v.safeParse(schemaWithAction, 15)).toMatchObject({ success: true, output: 15 });
   });
 
   test('applies extra number actions to a coerced string', () => {
     const schemaWithAction = number(wrongTypeMessage, v.minValue(10, 'too small'));
+
     expect(v.safeParse(schemaWithAction, '5')).toMatchObject({ success: false, output: 5 });
     expect(v.safeParse(schemaWithAction, '15')).toMatchObject({ success: true, output: 15 });
   });

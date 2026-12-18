@@ -8,12 +8,14 @@ describe('should return the matching action', () => {
   test('returns ifAction when condition is true', () => {
     const ifAction = v.minValue(10);
     const elseAction = v.maxValue(5);
+
     expect(when(true, ifAction, elseAction)).toBe(ifAction);
   });
 
   test('returns elseAction when condition is false', () => {
     const ifAction = v.minValue(10);
     const elseAction = v.maxValue(5);
+
     expect(when(false, ifAction, elseAction)).toBe(elseAction);
   });
 });
