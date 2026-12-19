@@ -1,6 +1,6 @@
 {
   "name": "@thaz/form-util",
-  "version": "1.0.0-rc.8",
+  "version": "1.0.0-rc.9",
   "description": "Set of form validation utilities for applications and libraries in the thaz collective namespace",
   "keywords": [
     "date",
