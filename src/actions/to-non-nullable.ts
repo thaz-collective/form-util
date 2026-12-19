@@ -7,6 +7,7 @@ import * as v from 'valibot';
  *
  * @returns A pipe action that excludes `null` from the value.
  */
+// @__NO_SIDE_EFFECTS__
 export function toNonNullable<TInput>(message?: string) {
   return v.guard((value: TInput) => {
     return value !== null;

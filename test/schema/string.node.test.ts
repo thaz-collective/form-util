@@ -4,96 +4,64 @@ import * as v from 'valibot';
 
 import { string } from '#src/schema/string';
 
-const wrongTypeMessage = 'Wrong type';
-
-describe('nullable variant', () => {
-  const schema = string(wrongTypeMessage);
-
+describe('string', () => {
   describe('should return dataset without issues', () => {
-    test('passes null through', () => {
-      expect(v.safeParse(schema, null)).toMatchObject({ success: true, output: null });
-    });
+    const schema = string();
 
-    test('coerces undefined to null', () => {
-      expect(v.safeParse(schema, undefined)).toMatchObject({ success: true, output: null });
-    });
-
-    test('coerces empty string to null', () => {
-      expect(v.safeParse(schema, '')).toMatchObject({ success: true, output: null });
-    });
-
-    test('coerces whitespace-only string to null', () => {
-      expect(v.safeParse(schema, '   ')).toMatchObject({ success: true, output: null });
-      expect(v.safeParse(schema, '\t\n')).toMatchObject({ success: true, output: null });
-    });
-
-    test('trims and passes non-blank string', () => {
-      expect(v.safeParse(schema, '  hello  ')).toMatchObject({ success: true, output: 'hello' });
-    });
-
-    test('passes valid string as-is', () => {
-      expect(v.safeParse(schema, 'hello')).toMatchObject({ success: true, output: 'hello' });
+    test.each([
+      ['null', null, null],
+      ['undefined', undefined, null],
+      ['empty strings', '', null],
+      ['space-only strings', '   ', null],
+      ['tab and newline strings', '\t\n', null],
+      ['padded strings', '  hello  ', 'hello'],
+      ['non-blank strings', 'hello', 'hello'],
+    ])('for %s', (_name, value, expected) => {
+      expect(schema['~run']({ value }, {})).toStrictEqual({ typed: true, value: expected });
     });
   });
 
   describe('should return dataset with issues', () => {
-    test('rejects objects', () => {
-      expect(v.safeParse(schema, {})).toMatchObject({
-        success: false,
-        output: {},
-        issues: [
-          {
-            kind: 'schema',
-            message: 'Wrong type',
-          },
-        ],
-      });
-    });
+    const schema = string('message');
+    const baseIssue: Omit<v.UnionIssue<v.BaseIssue<unknown>>, 'input' | 'received' | 'issues'> = {
+      kind: 'schema',
+      type: 'union',
+      expected: schema.expects,
+      message: 'message',
+      requirement: undefined,
+      path: undefined,
+      lang: undefined,
+      abortEarly: undefined,
+      abortPipeEarly: undefined,
+    };
 
-    test('rejects booleans - true', () => {
-      expect(v.safeParse(schema, true)).toMatchObject({
-        success: false,
-        output: true,
-        issues: [
-          {
-            kind: 'schema',
-            message: 'Wrong type',
-          },
-        ],
-      });
-    });
-
-    test('rejects booleans - false', () => {
-      expect(v.safeParse(schema, false)).toMatchObject({
-        success: false,
-        output: false,
-        issues: [
-          {
-            kind: 'schema',
-            message: 'Wrong type',
-          },
-        ],
-      });
-    });
-
-    test('rejects numbers', () => {
-      expect(v.safeParse(schema, 42)).toMatchObject({
-        success: false,
-        output: 42,
-        issues: [
-          {
-            kind: 'schema',
-            message: 'Wrong type',
-          },
-        ],
+    test.each([
+      ['objects', {}, 'Object'],
+      ['true', true, 'true'],
+      ['false', false, 'false'],
+      ['numbers', 42, '42'],
+    ])('for %s', (_name, value, received) => {
+      expect(schema['~run']({ value }, {})).toStrictEqual({
+        typed: false,
+        value,
+        issues: [{ ...baseIssue, input: value, received, issues: expect.any(Array) }],
       });
     });
   });
 
-  test('passes extra string actions', () => {
-    const schemaWithAction = string(wrongTypeMessage, v.minLength(3, 'too short'));
+  describe('should apply additional actions', () => {
+    const schema = string('message', v.minLength(3, 'too short'));
 
-    expect(v.safeParse(schemaWithAction, 'hi')).toMatchObject({ success: false, output: 'hi' });
-    expect(v.safeParse(schemaWithAction, 'hey')).toMatchObject({ success: true, output: 'hey' });
+    test.each([
+      ['strings', 'hey', 'hey', 'hi', 'hi'],
+      ['padded strings', ' hey ', 'hey', ' hi ', 'hi'],
+    ])('to %s', (_name, passing, passingOutput, failing, failingOutput) => {
+      expect(schema['~run']({ value: passing }, {})).toStrictEqual({ typed: true, value: passingOutput });
+      expect(schema['~run']({ value: failing }, {})).toStrictEqual({
+        typed: true,
+        value: failingOutput,
+        issues: [expect.objectContaining({ type: 'min_length', message: 'too short' })],
+      });
+    });
   });
 });

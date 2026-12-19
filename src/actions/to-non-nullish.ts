@@ -7,6 +7,7 @@ import * as v from 'valibot';
  *
  * @returns A pipe action that excludes `null` and `undefined` from the value.
  */
+// @__NO_SIDE_EFFECTS__
 export function toNonNullish<TInput>(message?: string) {
   return v.guard((value: TInput) => {
     return value !== null && value !== undefined;

@@ -1,201 +1,99 @@
 import { describe, expect, test } from 'vite-plus/test';
 
-import * as t from '@thaz/temporal-util/valibot';
+import * as t from '@thaz/temporal-util';
 
 import { ZonedDateTime, parseZonedDateTime, toCalendarDateTime, toCalendarDate, toTime } from '@internationalized/date';
 import * as v from 'valibot';
 
 import { plainTime } from '#src/schema/plain-time';
 
-const wrongTypeMessage = 'Wrong type';
+describe('plainTime', () => {
+  const zoned = Temporal.ZonedDateTime.from('2024-06-15T12:30:00-05:00[America/Chicago]');
+  const internationalizedZoned = parseZonedDateTime(zoned.toString());
+  const expected = Temporal.PlainTime.from('12:30:00');
 
-const aZonedDateTime = Temporal.ZonedDateTime.from('2024-06-15T10:30:00+00:00[UTC]');
-const aPlainTime = aZonedDateTime.toPlainTime();
-const aPlainDateTime = aZonedDateTime.toPlainDateTime();
-
-const aInternationalizeZonedDateTime = parseZonedDateTime(aZonedDateTime.toString());
-const aInternationalizeCalendarDateTime = toCalendarDateTime(aInternationalizeZonedDateTime);
-const aInternationalizeCalendarDate = toCalendarDate(aInternationalizeZonedDateTime);
-const aInternationalizeTime = toTime(aInternationalizeZonedDateTime);
-
-describe('nullable variant', () => {
-  const schema = plainTime(wrongTypeMessage);
+  const validInputs = [
+    ['Temporal.PlainTime', expected],
+    ['Temporal.ZonedDateTime', zoned],
+    ['Temporal.PlainDateTime', zoned.toPlainDateTime()],
+    ['@internationalized/date ZonedDateTime', internationalizedZoned],
+    ['@internationalized/date CalendarDateTime', toCalendarDateTime(internationalizedZoned)],
+    ['@internationalized/date Time', toTime(internationalizedZoned)],
+  ] as const;
 
   describe('should return dataset without issues', () => {
-    test('passes null through', () => {
-      expect(v.safeParse(schema, null)).toMatchObject({ success: true, output: null });
+    const schema = plainTime();
+
+    test.each([
+      ['null', null],
+      ['undefined', undefined],
+    ])('converts %s to null', (_name, value) => {
+      expect(schema['~run']({ value }, {})).toStrictEqual({ typed: true, value: null });
     });
 
-    test('coerces undefined to null', () => {
-      expect(v.safeParse(schema, undefined)).toMatchObject({ success: true, output: null });
-    });
-
-    test('passes an existing Temporal.PlainTime as-is', () => {
-      expect(v.safeParse(schema, aPlainTime)).toMatchObject({ success: true, output: aPlainTime });
-    });
-
-    test('converts a Temporal.ZonedDateTime', () => {
-      expect(v.safeParse(schema, aZonedDateTime)).toMatchObject({ success: true, output: aPlainTime });
-    });
-
-    test('converts a Temporal.PlainDateTime', () => {
-      expect(v.safeParse(schema, aPlainDateTime)).toMatchObject({ success: true, output: aPlainTime });
-    });
-
-    test('converts an @internationalized/date ZonedDateTime', () => {
-      expect(v.safeParse(schema, aInternationalizeZonedDateTime)).toMatchObject({
-        success: true,
-        output: aPlainTime,
-      });
-    });
-
-    test('converts an @internationalized/date CalendarDateTime', () => {
-      expect(v.safeParse(schema, aInternationalizeCalendarDateTime)).toMatchObject({
-        success: true,
-        output: aPlainTime,
-      });
-    });
-
-    test('converts an @internationalized/date Time', () => {
-      expect(v.safeParse(schema, aInternationalizeTime)).toMatchObject({
-        success: true,
-        output: aPlainTime,
-      });
+    test.each(validInputs)('for %s', (_name, value) => {
+      expect(schema['~run']({ value }, {})).toStrictEqual({ typed: true, value: expected });
     });
   });
 
   describe('should return dataset with issues', () => {
-    test('rejects objects', () => {
-      expect(v.safeParse(schema, {})).toMatchObject({
-        success: false,
-        output: {},
-        issues: [
-          {
-            kind: 'schema',
-            message: 'Wrong type',
-          },
-        ],
+    const schema = plainTime('message');
+    const baseIssue: Omit<v.UnionIssue<v.BaseIssue<unknown>>, 'input' | 'received' | 'issues'> = {
+      kind: 'schema',
+      type: 'union',
+      expected: schema.expects,
+      message: 'message',
+      requirement: undefined,
+      path: undefined,
+      lang: undefined,
+      abortEarly: undefined,
+      abortPipeEarly: undefined,
+    };
+
+    test.each([
+      ['objects', {}, 'Object'],
+      ['true', true, 'true'],
+      ['false', false, 'false'],
+      ['strings', 'abc', '"abc"'],
+      ['numbers', 5, '5'],
+      ['Temporal.Instant', zoned.toInstant(), 'Instant'],
+      ['Temporal.PlainDate', zoned.toPlainDate(), 'PlainDate'],
+    ])('for %s', (_name, value, received) => {
+      expect(schema['~run']({ value }, {})).toStrictEqual({
+        typed: false,
+        value,
+        issues: [{ ...baseIssue, input: value, received, issues: expect.any(Array) }],
       });
     });
 
-    test('rejects booleans - true', () => {
-      expect(v.safeParse(schema, true)).toMatchObject({
-        success: false,
-        output: true,
-        issues: [
-          {
-            kind: 'schema',
-            message: 'Wrong type',
-          },
-        ],
-      });
-    });
+    test.each([
+      [
+        'a ZonedDateTime with an unrecognized time zone (conversion throws)',
+        new ZonedDateTime(2024, 1, 1, 'Not/AZone', 0, 0, 0, 0),
+      ],
+      ['@internationalized/date CalendarDate', toCalendarDate(internationalizedZoned)],
+    ])('for %s', (_name, value) => {
+      const received = value.constructor.name;
 
-    test('rejects booleans - false', () => {
-      expect(v.safeParse(schema, false)).toMatchObject({
-        success: false,
-        output: false,
-        issues: [
-          {
-            kind: 'schema',
-            message: 'Wrong type',
-          },
-        ],
-      });
-    });
-
-    test('rejects strings', () => {
-      expect(v.safeParse(schema, 'abc')).toMatchObject({
-        success: false,
-        output: 'abc',
-        issues: [
-          {
-            kind: 'schema',
-            message: 'Wrong type',
-          },
-        ],
-      });
-    });
-
-    test('rejects numbers', () => {
-      expect(v.safeParse(schema, 5)).toMatchObject({
-        success: false,
-        output: 5,
-        issues: [
-          {
-            kind: 'schema',
-            message: 'Wrong type',
-          },
-        ],
-      });
-    });
-
-    test('rejects an unrecognized ZonedDateTime time zone (conversion throws)', () => {
-      const value = new ZonedDateTime(2024, 1, 1, 'Not/AZone', 0, 0, 0, 0);
-
-      expect(v.safeParse(schema, value)).toMatchObject({
-        success: false,
-        output: value,
-        issues: [
-          {
-            kind: 'schema',
-            message: 'Wrong type',
-          },
-        ],
-      });
-    });
-
-    test('rejects @internationalized/date - CalendarDate', () => {
-      expect(v.safeParse(schema, aInternationalizeCalendarDate)).toMatchObject({
-        success: false,
-        output: aInternationalizeCalendarDate,
-        issues: [
-          {
-            kind: 'schema',
-            message: 'Wrong type',
-          },
-        ],
-      });
-    });
-
-    test('rejects other Temporal types - Instant', () => {
-      const value = aZonedDateTime.toInstant();
-
-      expect(v.safeParse(schema, value)).toMatchObject({
-        success: false,
-        output: value,
-        issues: [
-          {
-            kind: 'schema',
-            message: 'Wrong type',
-          },
-        ],
-      });
-    });
-
-    test('rejects other Temporal types - PlainDate', () => {
-      const value = Temporal.PlainDate.from(aZonedDateTime.toString());
-
-      expect(v.safeParse(schema, value)).toMatchObject({
-        success: false,
-        output: value,
-        issues: [
-          {
-            kind: 'schema',
-            message: 'Wrong type',
-          },
-        ],
+      expect(schema['~run']({ value }, {})).toStrictEqual({
+        typed: false,
+        value,
+        issues: [{ ...baseIssue, input: value, received, issues: expect.any(Array) }],
       });
     });
   });
 
-  test('passes extra plainTime actions', () => {
-    const min = Temporal.PlainTime.from('12:00:00');
-    const schemaWithAction = plainTime(wrongTypeMessage, t.temporalMinValue(min));
-    const early = Temporal.PlainTime.from('08:00:00');
-    const late = Temporal.PlainTime.from('16:00:00');
+  describe('should apply additional actions', () => {
+    const passing = plainTime('message', t.temporalMinValue(Temporal.PlainTime.from('08:00:00'), 'too early'));
+    const failing = plainTime('message', t.temporalMinValue(Temporal.PlainTime.from('16:00:00'), 'too early'));
 
-    expect(v.safeParse(schemaWithAction, early)).toMatchObject({ success: false, output: early });
-    expect(v.safeParse(schemaWithAction, late)).toMatchObject({ success: true, output: late });
+    test.each(validInputs)('to %s', (_name, value) => {
+      expect(passing['~run']({ value }, {})).toStrictEqual({ typed: true, value: expected });
+      expect(failing['~run']({ value }, {})).toStrictEqual({
+        typed: true,
+        value: expected,
+        issues: [expect.objectContaining({ type: 'temporal_min_value', message: 'too early' })],
+      });
+    });
   });
 });

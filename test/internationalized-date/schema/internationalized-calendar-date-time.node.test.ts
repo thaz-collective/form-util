@@ -51,15 +51,10 @@ describe('internationalizedCalendarDateTime', () => {
   describe('should return dataset without issues', () => {
     const schema = internationalizedCalendarDateTime();
 
-    test('for a calendar date-time', () => {
-      const value = new CalendarDateTime(2024, 1, 1, 10, 30, 0);
-
-      expect(schema['~run']({ value }, {})).toStrictEqual({ typed: true, value });
-    });
-
-    test('for midnight', () => {
-      const value = new CalendarDateTime(2024, 1, 1, 0, 0, 0);
-
+    test.each([
+      ['a calendar date-time', new CalendarDateTime(2024, 1, 1, 10, 30, 0)],
+      ['midnight', new CalendarDateTime(2024, 1, 1, 0, 0, 0)],
+    ])('for %s', (_name, value) => {
       expect(schema['~run']({ value }, {})).toStrictEqual({ typed: true, value });
     });
   });
@@ -79,133 +74,35 @@ describe('internationalizedCalendarDateTime', () => {
       abortPipeEarly: undefined,
     };
 
-    test('for calendar date-time strings', () => {
-      const str = '2024-01-01T10:30:00';
-
-      expect(schema['~run']({ value: str }, {})).toStrictEqual({
+    test.each([
+      ['calendar date-time strings', '2024-01-01T10:30:00', '"2024-01-01T10:30:00"'],
+      ['null', null, 'null'],
+      ['undefined', undefined, 'undefined'],
+      ['numbers', 0, '0'],
+      ['booleans', true, 'true'],
+      ['objects', {}, 'Object'],
+      ['Temporal.ZonedDateTime', Temporal.ZonedDateTime.from('2024-01-01T00:00:00+00:00[UTC]'), 'ZonedDateTime'],
+      ['Temporal.Instant', Temporal.Instant.fromEpochMilliseconds(0), 'Instant'],
+      ['Temporal.PlainDateTime', Temporal.PlainDateTime.from('2024-01-01T10:00:00'), 'PlainDateTime'],
+      ['Temporal.PlainDate', Temporal.PlainDate.from('2024-01-01'), 'PlainDate'],
+      ['Temporal.PlainTime', Temporal.PlainTime.from('12:00:00'), 'PlainTime'],
+    ])('for %s', (_name, value, received) => {
+      expect(schema['~run']({ value }, {})).toStrictEqual({
         typed: false,
-        value: str,
-        issues: [{ ...baseIssue, input: str, received: `"${str}"` }],
+        value,
+        issues: [{ ...baseIssue, input: value, received }],
       });
     });
 
-    test('for null', () => {
-      expect(schema['~run']({ value: null }, {})).toStrictEqual({
-        typed: false,
-        value: null,
-        issues: [{ ...baseIssue, input: null, received: 'null' }],
-      });
-    });
-
-    test('for undefined', () => {
-      expect(schema['~run']({ value: undefined }, {})).toStrictEqual({
-        typed: false,
-        value: undefined,
-        issues: [{ ...baseIssue, input: undefined, received: 'undefined' }],
-      });
-    });
-
-    test('for numbers', () => {
-      expect(schema['~run']({ value: 0 }, {})).toStrictEqual({
-        typed: false,
-        value: 0,
-        issues: [{ ...baseIssue, input: 0, received: '0' }],
-      });
-    });
-
-    test('for booleans', () => {
-      expect(schema['~run']({ value: true }, {})).toStrictEqual({
-        typed: false,
-        value: true,
-        issues: [{ ...baseIssue, input: true, received: 'true' }],
-      });
-    });
-
-    test('for objects', () => {
-      expect(schema['~run']({ value: {} }, {})).toStrictEqual({
-        typed: false,
-        value: {},
-        issues: [{ ...baseIssue, input: {}, received: 'Object' }],
-      });
-    });
-
-    test('for CalendarDate', () => {
-      const value = new CalendarDate(2024, 1, 1);
-
+    test.each([
+      ['@internationalized/date CalendarDate', new CalendarDate(2024, 1, 1)],
+      ['@internationalized/date ZonedDateTime', parseZonedDateTime('2024-01-01T00:00:00+00:00[UTC]')],
+      ['@internationalized/date Time', new Time(12, 0, 0)],
+    ])('for %s', (_name, value) => {
       expect(schema['~run']({ value }, {})).toStrictEqual({
         typed: false,
         value,
         issues: [{ ...baseIssue, input: value, received: value.constructor.name }],
-      });
-    });
-
-    test('for ZonedDateTime', () => {
-      const value = parseZonedDateTime('2024-01-01T00:00:00+00:00[UTC]');
-
-      expect(schema['~run']({ value }, {})).toStrictEqual({
-        typed: false,
-        value,
-        issues: [{ ...baseIssue, input: value, received: value.constructor.name }],
-      });
-    });
-
-    test('for Time', () => {
-      const value = new Time(12, 0, 0);
-
-      expect(schema['~run']({ value }, {})).toStrictEqual({
-        typed: false,
-        value,
-        issues: [{ ...baseIssue, input: value, received: value.constructor.name }],
-      });
-    });
-
-    test('for Temporal.ZonedDateTime', () => {
-      const value = Temporal.ZonedDateTime.from('2024-01-01T00:00:00+00:00[UTC]');
-
-      expect(schema['~run']({ value }, {})).toStrictEqual({
-        typed: false,
-        value,
-        issues: [{ ...baseIssue, input: value, received: 'ZonedDateTime' }],
-      });
-    });
-
-    test('for Temporal.Instant', () => {
-      const value = Temporal.Instant.fromEpochMilliseconds(0);
-
-      expect(schema['~run']({ value }, {})).toStrictEqual({
-        typed: false,
-        value,
-        issues: [{ ...baseIssue, input: value, received: 'Instant' }],
-      });
-    });
-
-    test('for Temporal.PlainDateTime', () => {
-      const value = Temporal.PlainDateTime.from('2024-01-01T10:00:00');
-
-      expect(schema['~run']({ value }, {})).toStrictEqual({
-        typed: false,
-        value,
-        issues: [{ ...baseIssue, input: value, received: 'PlainDateTime' }],
-      });
-    });
-
-    test('for Temporal.PlainDate', () => {
-      const value = Temporal.PlainDate.from('2024-01-01');
-
-      expect(schema['~run']({ value }, {})).toStrictEqual({
-        typed: false,
-        value,
-        issues: [{ ...baseIssue, input: value, received: 'PlainDate' }],
-      });
-    });
-
-    test('for Temporal.PlainTime', () => {
-      const value = Temporal.PlainTime.from('12:00:00');
-
-      expect(schema['~run']({ value }, {})).toStrictEqual({
-        typed: false,
-        value,
-        issues: [{ ...baseIssue, input: value, received: 'PlainTime' }],
       });
     });
   });

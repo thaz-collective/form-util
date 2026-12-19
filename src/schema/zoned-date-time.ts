@@ -1,11 +1,11 @@
-import * as t from '@thaz/temporal-util/valibot';
+import * as t from '@thaz/temporal-util';
 
 import * as v from 'valibot';
 
 import { toZonedDateTime } from '#src/internationalized-date/actions/to-zoned-date-time-value';
 import { internationalizedZonedDateTime } from '#src/internationalized-date/schema/internationalized-zoned-date-time';
 
-type ZonedDateTimeAction<TInput = Temporal.ZonedDateTime, TOutput = TInput> = v.PipeAction<
+export type ZonedDateTimeAction<TInput = Temporal.ZonedDateTime, TOutput = TInput> = v.PipeAction<
   TInput,
   TOutput,
   v.BaseIssue<unknown>
@@ -21,6 +21,7 @@ type ZonedDateTimeAction<TInput = Temporal.ZonedDateTime, TOutput = TInput> = v.
  *
  * @returns A schema outputting `Temporal.ZonedDateTime | null`.
  */
+// @__NO_SIDE_EFFECTS__
 export function zonedDateTime(message?: string, ...actions: ZonedDateTimeAction[]) {
   return v.union(
     [

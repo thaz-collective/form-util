@@ -4,34 +4,23 @@ import * as v from 'valibot';
 
 import { when } from '#src/actions/when';
 
-describe('should return the matching action', () => {
-  test('returns ifAction when condition is true', () => {
-    const ifAction = v.minValue(10);
-    const elseAction = v.maxValue(5);
+describe('when', () => {
+  const ifAction = v.minValue<number, 10>(10);
+  const elseAction = v.maxValue<number, 5>(5);
 
-    expect(when(true, ifAction, elseAction)).toBe(ifAction);
-  });
+  describe.each([
+    { condition: true, name: 'ifAction', action: ifAction, passing: 15, failing: 1 },
+    { condition: false, name: 'elseAction', action: elseAction, passing: 1, failing: 15 },
+  ])('should use $name when condition is $condition', ({ condition, action, passing, failing }) => {
+    test('returns the action', () => {
+      expect(when(condition, ifAction, elseAction)).toBe(action);
+    });
 
-  test('returns elseAction when condition is false', () => {
-    const ifAction = v.minValue(10);
-    const elseAction = v.maxValue(5);
+    test('applies the action in a pipe', () => {
+      const schema = v.pipe(v.number(), when(condition, ifAction, elseAction));
 
-    expect(when(false, ifAction, elseAction)).toBe(elseAction);
-  });
-});
-
-describe('should behave correctly when used in a pipe', () => {
-  test('applies ifAction when condition is true', () => {
-    const schema = v.pipe(v.number(), when(true, v.minValue(10), v.maxValue(5)));
-
-    expect(v.safeParse(schema, 15)).toMatchObject({ success: true, output: 15 });
-    expect(v.safeParse(schema, 1)).toMatchObject({ success: false, output: 1 });
-  });
-
-  test('applies elseAction when condition is false', () => {
-    const schema = v.pipe(v.number(), when(false, v.minValue(10), v.maxValue(5)));
-
-    expect(v.safeParse(schema, 1)).toMatchObject({ success: true, output: 1 });
-    expect(v.safeParse(schema, 15)).toMatchObject({ success: false, output: 15 });
+      expect(v.safeParse(schema, passing)).toMatchObject({ success: true, output: passing });
+      expect(v.safeParse(schema, failing)).toMatchObject({ success: false, output: failing });
+    });
   });
 });

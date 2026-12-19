@@ -1,28 +1,13 @@
 export type {
   TemporalDateTimeValue,
-  MappedTemporalDateTimeValue,
   TemporalDateValue,
-  MappedTemporalDateValue,
   TemporalTimeValue,
-  MappedTemporalTimeValue,
+  MapTemporalToInternationalized,
   InternationalizedDateTimeValue,
   InternationalizedDateValue,
   InternationalizedTimeValue,
-  MapTemporalToInternationalizedDateTime,
-  MapTemporalToInternationalizedDate,
-  MapTemporalToInternationalizedTime,
-  MapInternationalizedToTemporalDateTime,
-  MapInternationalizedToTemporalDate,
-  MapInternationalizedToTemporalTime,
+  MapInternationalizedToTemporal,
 } from './types';
 
-export {
-  temporalToInternationalizedDateTime,
-  temporalToInternationalizedDate,
-  temporalToInternationalizedTime,
-} from './temporal-to-internationalized';
-export {
-  internationalizedToTemporalDateTime,
-  internationalizedToTemporalDate,
-  internationalizedToTemporalTime,
-} from './internationalized-to-temporal';
+export { temporalToInternationalized } from './temporal-to-internationalized';
+export { internationalizedToTemporal } from './internationalized-to-temporal';

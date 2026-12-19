@@ -1,11 +1,15 @@
-import * as t from '@thaz/temporal-util/valibot';
+import * as t from '@thaz/temporal-util';
 
 import * as v from 'valibot';
 
 import { toInstant } from '#src/internationalized-date/actions/to-instant-value';
 import { internationalizedZonedDateTime } from '#src/internationalized-date/schema/internationalized-zoned-date-time';
 
-type InstantAction<TInput = Temporal.Instant, TOutput = TInput> = v.PipeAction<TInput, TOutput, v.BaseIssue<unknown>>;
+export type InstantAction<TInput = Temporal.Instant, TOutput = TInput> = v.PipeAction<
+  TInput,
+  TOutput,
+  v.BaseIssue<unknown>
+>;
 
 /**
  * Nullable `Temporal.Instant` schema. Accepts `null` / `undefined` / `Temporal.Instant` /
@@ -17,6 +21,7 @@ type InstantAction<TInput = Temporal.Instant, TOutput = TInput> = v.PipeAction<T
  *
  * @returns A schema outputting `Temporal.Instant | null`.
  */
+// @__NO_SIDE_EFFECTS__
 export function instant(message?: string, ...actions: InstantAction[]) {
   return v.union(
     [

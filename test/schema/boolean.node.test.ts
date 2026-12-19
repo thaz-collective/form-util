@@ -4,85 +4,71 @@ import * as v from 'valibot';
 
 import { boolean } from '#src/schema/boolean';
 
-const wrongTypeMessage = 'Wrong type';
-
-describe('nullable variant', () => {
-  const schema = boolean(wrongTypeMessage);
-
+describe('boolean', () => {
   describe('should return dataset without issues', () => {
-    test('passes null through', () => {
-      expect(v.safeParse(schema, null)).toMatchObject({ success: true, output: null });
+    const schema = boolean();
+
+    test.each([
+      ['null', null, null],
+      ['undefined', undefined, null],
+      ['true', true, true],
+      ['false', false, false],
+    ])('for %s', (_name, value, expected) => {
+      expect(schema['~run']({ value }, {})).toStrictEqual({ typed: true, value: expected });
     });
 
-    test('coerces undefined to null', () => {
-      expect(v.safeParse(schema, undefined)).toMatchObject({ success: true, output: null });
+    test.each(['y', 'yes', 'true', '1', 'on', 'Y', 'YES', 'True', 'ON'])('converts string %j to true', (value) => {
+      expect(schema['~run']({ value }, {})).toStrictEqual({ typed: true, value: true });
     });
 
-    test('passes true through', () => {
-      expect(v.safeParse(schema, true)).toMatchObject({ success: true, output: true });
-    });
-
-    test('passes false through', () => {
-      expect(v.safeParse(schema, false)).toMatchObject({ success: true, output: false });
-    });
-
-    test.each(['y', 'yes', 'true', '1', 'on', 'Y', 'YES', 'True', 'ON'])('coerces string %j to true', (value) => {
-      expect(v.safeParse(schema, value)).toMatchObject({ success: true, output: true });
-    });
-
-    test.each(['n', 'no', 'false', '0', 'off', 'N', 'NO', 'False', 'OFF'])('coerces string %j to false', (value) => {
-      expect(v.safeParse(schema, value)).toMatchObject({ success: true, output: false });
+    test.each(['n', 'no', 'false', '0', 'off', 'N', 'NO', 'False', 'OFF'])('converts string %j to false', (value) => {
+      expect(schema['~run']({ value }, {})).toStrictEqual({ typed: true, value: false });
     });
   });
 
   describe('should return dataset with issues', () => {
-    test('rejects objects', () => {
-      expect(v.safeParse(schema, {})).toMatchObject({
-        success: false,
-        output: {},
-        issues: [
-          {
-            kind: 'schema',
-            message: 'Wrong type',
-          },
-        ],
-      });
-    });
+    const schema = boolean('message');
+    const baseIssue: Omit<v.UnionIssue<v.BaseIssue<unknown>>, 'input' | 'received' | 'issues'> = {
+      kind: 'schema',
+      type: 'union',
+      expected: schema.expects,
+      message: 'message',
+      requirement: undefined,
+      path: undefined,
+      lang: undefined,
+      abortEarly: undefined,
+      abortPipeEarly: undefined,
+    };
 
-    test('rejects numbers', () => {
-      expect(v.safeParse(schema, 5)).toMatchObject({
-        success: false,
-        output: 5,
-        issues: [
-          {
-            kind: 'schema',
-            message: 'Wrong type',
-          },
-        ],
-      });
-    });
-
-    test('rejects unrecognized strings', () => {
-      expect(v.safeParse(schema, 'maybe')).toMatchObject({
-        success: false,
-        output: 'maybe',
-        issues: [
-          {
-            kind: 'schema',
-            message: 'Wrong type',
-          },
-        ],
+    test.each([
+      ['objects', {}, 'Object'],
+      ['numbers', 5, '5'],
+      ['unrecognized strings', 'maybe', '"maybe"'],
+    ])('for %s', (_name, value, received) => {
+      expect(schema['~run']({ value }, {})).toStrictEqual({
+        typed: false,
+        value,
+        issues: [{ ...baseIssue, input: value, received, issues: expect.any(Array) }],
       });
     });
   });
 
-  test('passes extra boolean actions', () => {
-    const schemaWithAction = boolean(
-      wrongTypeMessage,
+  describe('should apply additional actions', () => {
+    const schema = boolean(
+      'message',
       v.check((value) => value, 'must be true'),
     );
 
-    expect(v.safeParse(schemaWithAction, false)).toMatchObject({ success: false, output: false });
-    expect(v.safeParse(schemaWithAction, true)).toMatchObject({ success: true, output: true });
+    test.each([
+      ['booleans', true, true, false, false],
+      ['strings', 'yes', true, 'no', false],
+    ])('to %s', (_name, passing, passingOutput, failing, failingOutput) => {
+      expect(schema['~run']({ value: passing }, {})).toStrictEqual({ typed: true, value: passingOutput });
+      expect(schema['~run']({ value: failing }, {})).toStrictEqual({
+        typed: true,
+        value: failingOutput,
+        issues: [expect.objectContaining({ type: 'check', message: 'must be true' })],
+      });
+    });
   });
 });

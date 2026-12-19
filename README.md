@@ -115,7 +115,7 @@ by [`@thaz/temporal-util`](https://github.com/thaz-collective/temporal-util).
 
 ```ts
 import * as f from '@thaz/form-util';
-import * as t from '@thaz/temporal-util/valibot';
+import * as t from '@thaz/temporal-util';
 
 import { Temporal } from 'temporal-polyfill';
 import * as v from 'valibot';
@@ -202,27 +202,30 @@ a component (e.g. a React Aria date field) needs an `@internationalized/date` va
 managed by your form state, or vice versa.
 
 ```ts
-import { temporalToInternationalizedDate, internationalizedToTemporalDate } from '@thaz/form-util/util';
+import { temporalToInternationalized, internationalizedToTemporal } from '@thaz/form-util/util';
 
 import { Temporal } from 'temporal-polyfill';
 
-const calendarDate = temporalToInternationalizedDate(Temporal.PlainDate.from('2024-06-01'));
-const plainDate = internationalizedToTemporalDate(calendarDate);
+const calendarDate = temporalToInternationalized(Temporal.PlainDate.from('2024-06-01')); // -> CalendarDate
+const plainDate = internationalizedToTemporal(calendarDate); // -> Temporal.PlainDate
 ```
 
-Functions:
+`temporalToInternationalized` and `internationalizedToTemporal` accept any of the types below and return the matching
+type from the other library:
 
-| Function                              | Converts                                                                                          |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `temporalToInternationalizedDateTime` | `Temporal.PlainDateTime`/`Temporal.ZonedDateTime` -> `@internationalized/date` `CalendarDateTime` |
-| `temporalToInternationalizedDate`     | `Temporal.PlainDate`/`Temporal.ZonedDateTime` -> `@internationalized/date` `CalendarDate`         |
-| `temporalToInternationalizedTime`     | `Temporal.PlainTime`/`Temporal.ZonedDateTime` -> `@internationalized/date` `Time`                 |
-| `internationalizedToTemporalDateTime` | `@internationalized/date` `CalendarDateTime`/`ZonedDateTime` -> `Temporal.PlainDateTime`          |
-| `internationalizedToTemporalDate`     | `@internationalized/date` `CalendarDate`/`ZonedDateTime` -> `Temporal.PlainDate`                  |
-| `internationalizedToTemporalTime`     | `@internationalized/date` `Time`/`ZonedDateTime` -> `Temporal.PlainTime`                          |
+| `Temporal`               | `@internationalized/date` |
+| ------------------------ | ------------------------- |
+| `Temporal.ZonedDateTime` | `ZonedDateTime`           |
+| `Temporal.PlainDateTime` | `CalendarDateTime`        |
+| `Temporal.PlainDate`     | `CalendarDate`            |
+| `Temporal.PlainTime`     | `Time`                    |
 
-Each function also exports a matching input/output type (e.g. `TemporalDateValue`, `InternationalizedDateValue`,
-`MapTemporalToInternationalizedDate`) for typing values that flow through these conversions.
+Types are also exported for values that flow through these conversions:
+
+- `TemporalDateTimeValue` / `InternationalizedDateTimeValue` - every supported type.
+- `TemporalDateValue` / `InternationalizedDateValue` - only the types with a date.
+- `TemporalTimeValue` / `InternationalizedTimeValue` - only the types with a time.
+- `MapTemporalToInternationalized<T>` / `MapInternationalizedToTemporal<T>` - the type `T` converts to.
 
 ---
 

@@ -11,6 +11,7 @@ import type * as v from 'valibot';
  *
  * @returns `ifAction` or `elseAction`, depending on `condition`.
  */
+// @__NO_SIDE_EFFECTS__
 export function when<TInput>(
   condition: boolean,
   ifAction: v.GenericPipeAction<TInput, TInput>,

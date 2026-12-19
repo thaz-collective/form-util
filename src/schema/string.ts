@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 
-type StringAction<TInput = string, TOutput = TInput> = v.PipeAction<TInput, TOutput, v.BaseIssue<unknown>>;
+export type StringAction<TInput = string, TOutput = TInput> = v.PipeAction<TInput, TOutput, v.BaseIssue<unknown>>;
 
 /**
  * Nullable `string` schema. Accepts `null` / `undefined` / `string`, trimmed (an empty result
@@ -11,6 +11,7 @@ type StringAction<TInput = string, TOutput = TInput> = v.PipeAction<TInput, TOut
  *
  * @returns A schema outputting `string | null`.
  */
+// @__NO_SIDE_EFFECTS__
 export function string(message?: string, ...actions: StringAction[]) {
   return v.union(
     [

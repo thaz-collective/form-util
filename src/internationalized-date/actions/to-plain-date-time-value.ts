@@ -1,10 +1,10 @@
-import type { ToPlainDateTimeIssue } from '@thaz/temporal-util/valibot';
+import type { ToPlainDateTimeIssue } from '@thaz/temporal-util';
 
 import type { BaseTransformation, ErrorMessage, OutputDataset } from 'valibot';
 import { ZonedDateTime, CalendarDateTime } from '@internationalized/date';
 import { _addIssue } from 'valibot';
 
-import { internationalizedToTemporalDateTime } from '#src/util/internationalized-to-temporal';
+import { internationalizedToTemporal } from '#src/util/internationalized-to-temporal';
 
 /**
  * Transformation action that converts a value to a {@link Temporal.PlainDateTime}.
@@ -50,6 +50,7 @@ export function toPlainDateTime<TInput, const TMessage extends ErrorMessage<ToPl
   message: TMessage,
 ): ToPlainDateTimeAction<TInput, TMessage>;
 
+// @__NO_SIDE_EFFECTS__
 export function toPlainDateTime(
   message?: ErrorMessage<ToPlainDateTimeIssue<unknown>>,
 ): ToPlainDateTimeAction<unknown, ErrorMessage<ToPlainDateTimeIssue<unknown>> | undefined> {
@@ -64,9 +65,9 @@ export function toPlainDateTime(
 
       try {
         if (value instanceof ZonedDateTime) {
-          dataset.value = internationalizedToTemporalDateTime(value).toPlainDateTime();
+          dataset.value = internationalizedToTemporal(value).toPlainDateTime();
         } else if (value instanceof CalendarDateTime) {
-          dataset.value = internationalizedToTemporalDateTime(value);
+          dataset.value = internationalizedToTemporal(value);
         } else if (!(value instanceof Temporal.PlainDateTime)) {
           _addIssue(this, 'plainDateTime', dataset, config, {
             received: '"Invalid conversion option"',

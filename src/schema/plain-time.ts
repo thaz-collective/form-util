@@ -1,4 +1,4 @@
-import * as t from '@thaz/temporal-util/valibot';
+import * as t from '@thaz/temporal-util';
 
 import * as v from 'valibot';
 
@@ -7,7 +7,7 @@ import { internationalizedCalendarDateTime } from '#src/internationalized-date/s
 import { internationalizedTime } from '#src/internationalized-date/schema/internationalized-time';
 import { internationalizedZonedDateTime } from '#src/internationalized-date/schema/internationalized-zoned-date-time';
 
-type PlainTimeAction<TInput = Temporal.PlainTime, TOutput = TInput> = v.PipeAction<
+export type PlainTimeAction<TInput = Temporal.PlainTime, TOutput = TInput> = v.PipeAction<
   TInput,
   TOutput,
   v.BaseIssue<unknown>
@@ -23,6 +23,7 @@ type PlainTimeAction<TInput = Temporal.PlainTime, TOutput = TInput> = v.PipeActi
  *
  * @returns A schema outputting `Temporal.PlainTime | null`.
  */
+// @__NO_SIDE_EFFECTS__
 export function plainTime(message?: string, ...actions: PlainTimeAction[]) {
   return v.union(
     [
@@ -31,9 +32,9 @@ export function plainTime(message?: string, ...actions: PlainTimeAction[]) {
         v.undefined(message),
         v.transform(() => null),
       ),
+      v.pipe(t.plainTime(message), ...actions),
       v.pipe(t.zonedDateTime(message), t.toPlainTime(message), v.pipe(t.plainTime(message), ...actions)),
       v.pipe(t.plainDateTime(message), t.toPlainTime(message), v.pipe(t.plainTime(message), ...actions)),
-      v.pipe(t.plainTime(message), ...actions),
       v.pipe(internationalizedZonedDateTime(message), toPlainTime(message), v.pipe(t.plainTime(message), ...actions)),
       v.pipe(
         internationalizedCalendarDateTime(message),

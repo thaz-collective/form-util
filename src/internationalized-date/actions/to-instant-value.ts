@@ -1,10 +1,10 @@
-import type { ToInstantIssue } from '@thaz/temporal-util/valibot';
+import type { ToInstantIssue } from '@thaz/temporal-util';
 
 import type { BaseTransformation, ErrorMessage, OutputDataset } from 'valibot';
 import { ZonedDateTime } from '@internationalized/date';
 import { _addIssue } from 'valibot';
 
-import { internationalizedToTemporalDateTime } from '#src/util/internationalized-to-temporal';
+import { internationalizedToTemporal } from '#src/util/internationalized-to-temporal';
 
 /**
  * Transformation action that converts a value to a {@link Temporal.Instant}.
@@ -48,6 +48,7 @@ export function toInstant<TInput, const TMessage extends ErrorMessage<ToInstantI
   message: TMessage,
 ): ToInstantAction<TInput, TMessage>;
 
+// @__NO_SIDE_EFFECTS__
 export function toInstant(
   message?: ErrorMessage<ToInstantIssue<unknown>>,
 ): ToInstantAction<unknown, ErrorMessage<ToInstantIssue<unknown>> | undefined> {
@@ -62,7 +63,7 @@ export function toInstant(
 
       try {
         if (value instanceof ZonedDateTime) {
-          dataset.value = internationalizedToTemporalDateTime(value).toInstant();
+          dataset.value = internationalizedToTemporal(value).toInstant();
         } else if (!(value instanceof Temporal.Instant)) {
           _addIssue(this, 'instant', dataset, config, {
             received: '"Invalid conversion option"',

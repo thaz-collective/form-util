@@ -43,6 +43,7 @@ export function internationalizedCalendarDateTime<
   const TMessage extends ErrorMessage<InternationalizedCalendarDateTimeIssue> | undefined,
 >(message: TMessage): InternationalizedCalendarDateTimeSchema<TMessage>;
 
+// @__NO_SIDE_EFFECTS__
 export function internationalizedCalendarDateTime(
   message?: ErrorMessage<InternationalizedCalendarDateTimeIssue>,
 ): InternationalizedCalendarDateTimeSchema<ErrorMessage<InternationalizedCalendarDateTimeIssue> | undefined> {
@@ -62,7 +63,7 @@ export function internationalizedCalendarDateTime(
       }
 
       // @ts-expect-error We expect this here. As noted in valibot documentation this code is correct but simplifies the types
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion typescript/no-unsafe-return
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
       return dataset as OutputDataset<CalendarDateTime, InternationalizedCalendarDateTimeIssue>;
     },
   });

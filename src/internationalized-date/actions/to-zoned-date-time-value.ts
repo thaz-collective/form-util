@@ -1,10 +1,10 @@
-import type { ToZonedDateTimeIssue } from '@thaz/temporal-util/valibot';
+import type { ToZonedDateTimeIssue } from '@thaz/temporal-util';
 
 import type { BaseTransformation, ErrorMessage, OutputDataset } from 'valibot';
 import { ZonedDateTime } from '@internationalized/date';
 import { _addIssue } from 'valibot';
 
-import { internationalizedToTemporalDateTime } from '#src/util/internationalized-to-temporal';
+import { internationalizedToTemporal } from '#src/util/internationalized-to-temporal';
 
 /**
  * Transformation action that converts a value to a {@link Temporal.ZonedDateTime}.
@@ -48,6 +48,7 @@ export function toZonedDateTime<TInput, const TMessage extends ErrorMessage<ToZo
   message: TMessage,
 ): ToZonedDateTimeAction<TInput, TMessage>;
 
+// @__NO_SIDE_EFFECTS__
 export function toZonedDateTime(
   message?: ErrorMessage<ToZonedDateTimeIssue<unknown>>,
 ): ToZonedDateTimeAction<unknown, ErrorMessage<ToZonedDateTimeIssue<unknown>> | undefined> {
@@ -62,7 +63,7 @@ export function toZonedDateTime(
 
       try {
         if (value instanceof ZonedDateTime) {
-          dataset.value = internationalizedToTemporalDateTime(value);
+          dataset.value = internationalizedToTemporal(value);
         } else if (!(value instanceof Temporal.ZonedDateTime)) {
           _addIssue(this, 'zonedDateTime', dataset, config, {
             received: '"Invalid conversion option"',

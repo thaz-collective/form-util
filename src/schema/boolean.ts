@@ -1,6 +1,9 @@
 import * as v from 'valibot';
 
-type BooleanAction<TInput = boolean, TOutput = TInput> = v.PipeAction<TInput, TOutput, v.BaseIssue<unknown>>;
+export type BooleanAction<TInput = boolean, TOutput = TInput> = v.PipeAction<TInput, TOutput, v.BaseIssue<unknown>>;
+
+const TRUE_OPTIONS = ['y', 'yes', 'true', '1', 'on'];
+const FALSE_OPTIONS = ['n', 'no', 'false', '0', 'off'];
 
 /**
  * Nullable `boolean` schema. Accepts `null` / `undefined` / `boolean` / common truthy-falsy
@@ -12,6 +15,7 @@ type BooleanAction<TInput = boolean, TOutput = TInput> = v.PipeAction<TInput, TO
  *
  * @returns A schema outputting `boolean | null`.
  */
+// @__NO_SIDE_EFFECTS__
 export function boolean(message?: string, ...actions: BooleanAction[]) {
   return v.union(
     [
@@ -24,9 +28,10 @@ export function boolean(message?: string, ...actions: BooleanAction[]) {
       v.pipe(
         v.string(message),
         v.trim(),
-        v.transform((input) => input.toLowerCase()),
-        v.picklist(['y', 'yes', 'true', '1', 'on', 'n', 'no', 'false', '0', 'off'], message),
-        v.transform((input) => ['y', 'yes', 'true', '1', 'on'].includes(input)),
+        v.toLowerCase(),
+        v.picklist([...TRUE_OPTIONS, ...FALSE_OPTIONS], message),
+        v.transform((input) => TRUE_OPTIONS.includes(input)),
+        v.pipe(v.boolean(message), ...actions),
       ),
     ],
     message,

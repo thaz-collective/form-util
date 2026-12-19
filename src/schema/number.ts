@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 
-type NumberAction<TInput = number, TOutput = TInput> = v.PipeAction<TInput, TOutput, v.BaseIssue<unknown>>;
+export type NumberAction<TInput = number, TOutput = TInput> = v.PipeAction<TInput, TOutput, v.BaseIssue<unknown>>;
 
 /**
  * Nullable `number` schema. Accepts `null` / `undefined` / `string` representing a finite number /
@@ -11,6 +11,7 @@ type NumberAction<TInput = number, TOutput = TInput> = v.PipeAction<TInput, TOut
  *
  * @returns A schema outputting `number | null`.
  */
+// @__NO_SIDE_EFFECTS__
 export function number(message?: string, ...actions: NumberAction[]) {
   return v.union(
     [

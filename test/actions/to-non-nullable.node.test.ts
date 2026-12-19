@@ -12,27 +12,11 @@ describe('toNonNullable', () => {
     expect(v.safeParse(schema, 5)).toMatchObject({ success: true, output: 5 });
   });
 
-  test('rejects null with the required message', () => {
-    expect(v.safeParse(schema, null)).toMatchObject({
-      success: false,
-      output: null,
-      issues: [{ message: 'Required' }],
-    });
-  });
-
-  test('rejects undefined with the required message', () => {
-    expect(v.safeParse(schema, undefined)).toMatchObject({
-      success: false,
-      output: null,
-      issues: [{ message: 'Required' }],
-    });
-  });
-
-  test('rejects wrong types with the wrapped schema message', () => {
-    expect(v.safeParse(schema, 'abc')).toMatchObject({
-      success: false,
-      output: 'abc',
-      issues: [{ message: 'Wrong type' }],
-    });
+  test.each([
+    ['null with the required message', null, null, 'Required'],
+    ['undefined with the required message', undefined, null, 'Required'],
+    ['wrong types with the wrapped schema message', 'abc', 'abc', 'Wrong type'],
+  ])('rejects %s', (_name, value, output, message) => {
+    expect(v.safeParse(schema, value)).toMatchObject({ success: false, output, issues: [{ message }] });
   });
 });
