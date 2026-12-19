@@ -11,7 +11,7 @@ const FALSE_OPTIONS = ['n', 'no', 'false', '0', 'off'];
 /**
  * Nullable `boolean` schema. Accepts `null` / `undefined` / `boolean` / common truthy-falsy
  * strings (`yes`/`no`, `y`/`n`, `true`/`false`, `1`/`0`, `on`/`off`, trimmed and
- * case-insensitive). Use with `f.toNonNullable` to require a value.
+ * case-insensitive). A blank string becomes `null`. Use with `f.toNonNullable` to require a value.
  *
  * @param message - Optional wrong-type error text.
  * @param actions - Additional valibot actions applied to the `boolean` value.
@@ -31,10 +31,22 @@ export function boolean(message?: string, ...actions: BooleanAction[]) {
       v.pipe(
         v.string(message),
         v.trim(),
-        v.toLowerCase(),
-        v.picklist([...TRUE_OPTIONS, ...FALSE_OPTIONS], message),
-        v.transform((input) => TRUE_OPTIONS.includes(input)),
-        v.pipe(v.boolean(message), ...actions),
+        v.union(
+          [
+            v.pipe(
+              v.literal('', message),
+              v.transform(() => null),
+            ),
+            v.pipe(
+              v.string(message),
+              v.toLowerCase(),
+              v.picklist([...TRUE_OPTIONS, ...FALSE_OPTIONS], message),
+              v.transform((input) => TRUE_OPTIONS.includes(input)),
+              v.pipe(v.boolean(message), ...actions),
+            ),
+          ],
+          message,
+        ),
       ),
     ],
     message,

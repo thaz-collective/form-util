@@ -11,8 +11,13 @@ describe('boolean', () => {
     test.each([
       ['null', null, null],
       ['undefined', undefined, null],
+      ['empty strings', '', null],
+      ['space-only strings', '   ', null],
+      ['tab and newline strings', '\t\n', null],
       ['true', true, true],
       ['false', false, false],
+      ['padded true strings', '  yes  ', true],
+      ['padded false strings', '  no  ', false],
     ])('for %s', (_name, value, expected) => {
       expect(schema['~run']({ value }, {})).toStrictEqual({ typed: true, value: expected });
     });

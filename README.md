@@ -109,11 +109,11 @@ v.parse(nameSchema, '  Ada  '); // -> "Ada" (trimmed)
 v.parse(ageSchema, undefined); // -> null
 ```
 
-| Schema         | Accepts/transforms                                                             | Output            | Notes                                                                                                                                  |
-| -------------- | ------------------------------------------------------------------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `string(...)`  | `null`, `undefined`, `string`                                                  | `string \| null`  | Output is automatically trimmed; blank/whitespace-only input becomes `null`.                                                           |
-| `number(...)`  | `null`, `undefined`, `number`, `string` representing a finite number           | `number \| null`  | Numeric strings are coerced to `number`; the value must be finite. Blank/whitespace-only input becomes `null`.                         |
-| `boolean(...)` | `null`, `undefined`, `boolean`, common truthy/falsy strings (case-insensitive) | `boolean \| null` | Accepts `yes`/`no`, `y`/`n`, `true`/`false`, `1`/`0`, `on`/`off` as strings and coerces them to `boolean`. Blank strings are rejected. |
+| Schema         | Accepts/transforms                                                             | Output            | Notes                                                                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `string(...)`  | `null`, `undefined`, `string`                                                  | `string \| null`  | Output is automatically trimmed; blank/whitespace-only input becomes `null`.                                                                                                         |
+| `number(...)`  | `null`, `undefined`, `number`, `string` representing a finite number           | `number \| null`  | Numeric strings are coerced to `number`; the value must be finite. Blank/whitespace-only input becomes `null`.                                                                       |
+| `boolean(...)` | `null`, `undefined`, `boolean`, common truthy/falsy strings (case-insensitive) | `boolean \| null` | Accepts `yes`/`no`, `y`/`n`, `true`/`false`, `1`/`0`, `on`/`off` as strings and coerces them to `boolean`. Blank/whitespace-only input becomes `null`; any other string is rejected. |
 
 ---
 
