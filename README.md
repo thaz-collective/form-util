@@ -82,6 +82,17 @@ v.pipe(f.string('Must be a string'), f.toNonNullable('This field is required'));
 v.pipe(f.string('Must be a string', v.minLength(3), v.maxLength(20)), f.toNonNullable('This field is required'));
 ```
 
+### Missing object keys
+
+Inside `v.object`, a key that is missing entirely fails with Valibot's own "Invalid key" issue before the schema runs.
+If a key can be absent, wrap the schema in `v.optional` with a `null` default:
+
+```ts
+const name = v.pipe(f.string('Must be a string'), f.toNonNullable('This field is required'));
+
+v.object({ name: v.optional(name, null) }); // a missing `name` fails with "This field is required"
+```
+
 ---
 
 ## Primitive schemas
@@ -98,11 +109,11 @@ v.parse(nameSchema, '  Ada  '); // -> "Ada" (trimmed)
 v.parse(ageSchema, undefined); // -> null
 ```
 
-| Schema         | Accepts/transforms                                                             | Output            | Notes                                                                                                      |
-| -------------- | ------------------------------------------------------------------------------ | ----------------- | ---------------------------------------------------------------------------------------------------------- |
-| `string(...)`  | `null`, `undefined`, `string`                                                  | `string \| null`  | Output is automatically trimmed; blank/whitespace-only input becomes `null`.                               |
-| `number(...)`  | `null`, `undefined`, `number`, `string` representing a finite number           | `number \| null`  | Numeric strings are coerced to `number`; the value must be finite.                                         |
-| `boolean(...)` | `null`, `undefined`, `boolean`, common truthy/falsy strings (case-insensitive) | `boolean \| null` | Accepts `yes`/`no`, `y`/`n`, `true`/`false`, `1`/`0`, `on`/`off` as strings and coerces them to `boolean`. |
+| Schema         | Accepts/transforms                                                             | Output            | Notes                                                                                                                                  |
+| -------------- | ------------------------------------------------------------------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `string(...)`  | `null`, `undefined`, `string`                                                  | `string \| null`  | Output is automatically trimmed; blank/whitespace-only input becomes `null`.                                                           |
+| `number(...)`  | `null`, `undefined`, `number`, `string` representing a finite number           | `number \| null`  | Numeric strings are coerced to `number`; the value must be finite. Blank/whitespace-only input becomes `null`.                         |
+| `boolean(...)` | `null`, `undefined`, `boolean`, common truthy/falsy strings (case-insensitive) | `boolean \| null` | Accepts `yes`/`no`, `y`/`n`, `true`/`false`, `1`/`0`, `on`/`off` as strings and coerces them to `boolean`. Blank strings are rejected. |
 
 ---
 
@@ -117,7 +128,6 @@ by [`@thaz/temporal-util`](https://github.com/thaz-collective/temporal-util).
 import * as f from '@thaz/form-util';
 import * as t from '@thaz/temporal-util';
 
-import { Temporal } from 'temporal-polyfill';
 import * as v from 'valibot';
 
 const startDateSchema = v.pipe(
@@ -132,13 +142,13 @@ const startDateSchema = v.pipe(
 v.parse(startDateSchema, Temporal.PlainDate.from('2024-06-01'));
 ```
 
-| Schema               | Accepts/transforms                                                                                                                                                                                               | Output                   |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `zonedDateTime(...)` | `Temporal.ZonedDateTime` / `@internationalized/date` `ZonedDateTime`                                                                                                                                             | `Temporal.ZonedDateTime` |
-| `instant(...)`       | `Temporal.ZonedDateTime` / `Temporal.Instant` / `@internationalized/date` `ZonedDateTime`                                                                                                                        | `Temporal.Instant`       |
-| `plainDateTime(...)` | `Temporal.ZonedDateTime` / `Temporal.PlainDateTime` / `@internationalized/date` `ZonedDateTime` / `@internationalized/date` `CalendarDateTime`                                                                   | `Temporal.PlainDateTime` |
-| `plainDate(...)`     | `Temporal.ZonedDateTime` / `Temporal.PlainDateTime` / `Temporal.PlainDate` / `@internationalized/date` `ZonedDateTime` / `@internationalized/date` `CalendarDateTime` / `@internationalized/date` `CalendarDate` | `Temporal.PlainDate`     |
-| `plainTime(...)`     | `Temporal.ZonedDateTime` / `Temporal.PlainDateTime` / `Temporal.PlainTime` / `@internationalized/date` `ZonedDateTime` / `@internationalized/date` `CalendarDateTime` / `@internationalized/date` `Time`         | `Temporal.PlainTime`     |
+| Schema               | Accepts/transforms                                                                                                                                                                                               | Output                           |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `zonedDateTime(...)` | `Temporal.ZonedDateTime` / `@internationalized/date` `ZonedDateTime`                                                                                                                                             | `Temporal.ZonedDateTime \| null` |
+| `instant(...)`       | `Temporal.ZonedDateTime` / `Temporal.Instant` / `@internationalized/date` `ZonedDateTime`                                                                                                                        | `Temporal.Instant \| null`       |
+| `plainDateTime(...)` | `Temporal.ZonedDateTime` / `Temporal.PlainDateTime` / `@internationalized/date` `ZonedDateTime` / `@internationalized/date` `CalendarDateTime`                                                                   | `Temporal.PlainDateTime \| null` |
+| `plainDate(...)`     | `Temporal.ZonedDateTime` / `Temporal.PlainDateTime` / `Temporal.PlainDate` / `@internationalized/date` `ZonedDateTime` / `@internationalized/date` `CalendarDateTime` / `@internationalized/date` `CalendarDate` | `Temporal.PlainDate \| null`     |
+| `plainTime(...)`     | `Temporal.ZonedDateTime` / `Temporal.PlainDateTime` / `Temporal.PlainTime` / `@internationalized/date` `ZonedDateTime` / `@internationalized/date` `CalendarDateTime` / `@internationalized/date` `Time`         | `Temporal.PlainTime \| null`     |
 
 All five also accept `null` and `undefined` as input, normalized to `null` - pipe through
 [`toNonNullable`/`toNonNullish`](#tononnullable--tononnullish) to require a value.
@@ -192,6 +202,9 @@ v.parse(buildQuantitySchema(false), 5); // 5
 `when` only accepts actions that validate without changing the value's type (`v.GenericPipeAction<TInput, TInput>`).
 It cannot be used to select between two transformations.
 
+`f.toNonNullable` can be used with `when` to require a value conditionally, but the output type stays nullable because
+the condition is only known at runtime.
+
 ---
 
 ## `@thaz/form-util/util`
@@ -203,8 +216,6 @@ managed by your form state, or vice versa.
 
 ```ts
 import { temporalToInternationalized, internationalizedToTemporal } from '@thaz/form-util/util';
-
-import { Temporal } from 'temporal-polyfill';
 
 const calendarDate = temporalToInternationalized(Temporal.PlainDate.from('2024-06-01')); // -> CalendarDate
 const plainDate = internationalizedToTemporal(calendarDate); // -> Temporal.PlainDate
@@ -233,6 +244,6 @@ Types are also exported for values that flow through these conversions:
 
 - [Valibot](https://valibot.dev/) - the schema library these schemas and actions extend
 - [Temporal proposal](https://tc39.es/proposal-temporal/docs/) - the `Temporal` API these schemas normalize input into
-- [`temporal-polyfill`](https://www.npmjs.com/package/temporal-polyfill) - the polyfill this package targets as a peer if you don't already have the `Temporal` API in your runtime
+- [`temporal-polyfill`](https://www.npmjs.com/package/temporal-polyfill) - the recommended polyfill if you don't already have the `Temporal` API in your runtime
 - [`@thaz/temporal-util`](https://github.com/thaz-collective/temporal-util) - `Temporal` schemas and comparison actions this package builds on
 - [`@internationalized/date`](https://react-spectrum.adobe.com/internationalized/date/index.html) - the date/time types accepted alongside `Temporal`

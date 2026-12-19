@@ -1,5 +1,8 @@
 import * as v from 'valibot';
 
+/**
+ * Valibot pipe action that can be applied to the `boolean` value.
+ */
 export type BooleanAction<TInput = boolean, TOutput = TInput> = v.PipeAction<TInput, TOutput, v.BaseIssue<unknown>>;
 
 const TRUE_OPTIONS = ['y', 'yes', 'true', '1', 'on'];
@@ -7,8 +10,8 @@ const FALSE_OPTIONS = ['n', 'no', 'false', '0', 'off'];
 
 /**
  * Nullable `boolean` schema. Accepts `null` / `undefined` / `boolean` / common truthy-falsy
- * strings (`yes`/`no`, `y`/`n`, `true`/`false`, `1`/`0`, `on`/`off`, case-insensitive). Use with
- * `f.toNonNullable` to require a value.
+ * strings (`yes`/`no`, `y`/`n`, `true`/`false`, `1`/`0`, `on`/`off`, trimmed and
+ * case-insensitive). Use with `f.toNonNullable` to require a value.
  *
  * @param message - Optional wrong-type error text.
  * @param actions - Additional valibot actions applied to the `boolean` value.

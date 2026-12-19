@@ -5,6 +5,9 @@ import * as v from 'valibot';
 import { toZonedDateTime } from '#src/internationalized-date/actions/to-zoned-date-time-value';
 import { internationalizedZonedDateTime } from '#src/internationalized-date/schema/internationalized-zoned-date-time';
 
+/**
+ * Valibot pipe action that can be applied to the `Temporal.ZonedDateTime` value.
+ */
 export type ZonedDateTimeAction<TInput = Temporal.ZonedDateTime, TOutput = TInput> = v.PipeAction<
   TInput,
   TOutput,

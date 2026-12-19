@@ -10,6 +10,8 @@ import type { TemporalDateTimeValue, InternationalizedDateTimeValue, MapTemporal
  * - {@link Temporal.PlainDate} -> `CalendarDate`
  * - {@link Temporal.PlainTime} -> `Time`
  *
+ * `@internationalized/date` only supports milliseconds, so microseconds and nanoseconds are dropped.
+ *
  * @param value - The `Temporal` value to convert.
  *
  * @returns The matching `@internationalized/date` value.

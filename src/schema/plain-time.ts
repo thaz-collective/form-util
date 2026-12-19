@@ -7,6 +7,9 @@ import { internationalizedCalendarDateTime } from '#src/internationalized-date/s
 import { internationalizedTime } from '#src/internationalized-date/schema/internationalized-time';
 import { internationalizedZonedDateTime } from '#src/internationalized-date/schema/internationalized-zoned-date-time';
 
+/**
+ * Valibot pipe action that can be applied to the `Temporal.PlainTime` value.
+ */
 export type PlainTimeAction<TInput = Temporal.PlainTime, TOutput = TInput> = v.PipeAction<
   TInput,
   TOutput,

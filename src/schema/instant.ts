@@ -5,6 +5,9 @@ import * as v from 'valibot';
 import { toInstant } from '#src/internationalized-date/actions/to-instant-value';
 import { internationalizedZonedDateTime } from '#src/internationalized-date/schema/internationalized-zoned-date-time';
 
+/**
+ * Valibot pipe action that can be applied to the `Temporal.Instant` value.
+ */
 export type InstantAction<TInput = Temporal.Instant, TOutput = TInput> = v.PipeAction<
   TInput,
   TOutput,

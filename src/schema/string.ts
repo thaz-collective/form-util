@@ -1,5 +1,8 @@
 import * as v from 'valibot';
 
+/**
+ * Valibot pipe action that can be applied to the `string` value.
+ */
 export type StringAction<TInput = string, TOutput = TInput> = v.PipeAction<TInput, TOutput, v.BaseIssue<unknown>>;
 
 /**

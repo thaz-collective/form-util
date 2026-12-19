@@ -22,7 +22,7 @@ export interface ToPlainDateTimeAction<
  * Creates a transformation action that converts a value to a {@link Temporal.PlainDateTime}.
  *
  * Accepted input types and their conversions:
- * - `@internationalized/date` {@link ZonedDateTime} — converted via string round-trip and `.toPlainDateTime()`.
+ * - `@internationalized/date` {@link ZonedDateTime}
  * - `@internationalized/date` {@link CalendarDateTime}
  * - {@link Temporal.PlainDateTime} — passed through unchanged.
  *

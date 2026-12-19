@@ -3,7 +3,8 @@ import type * as v from 'valibot';
 /**
  * Returns `ifAction` when `condition` is `true`, otherwise returns `elseAction`.
  *
- * Useful for conditionally applying a validation in a pipe based on runtime state. Does not allow transformations
+ * Useful for conditionally applying a validation in a pipe based on runtime state. Does not allow actions that
+ * transform the value to another type.
  *
  * @param condition - When `true`, `ifAction` is returned; when `false`, `elseAction` is returned.
  * @param ifAction - The action to apply when `condition` is `true`.

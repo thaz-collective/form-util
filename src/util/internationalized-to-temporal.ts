@@ -10,6 +10,9 @@ import type { TemporalDateTimeValue, InternationalizedDateTimeValue, MapInternat
  * - `CalendarDate` -> {@link Temporal.PlainDate}
  * - `Time` -> {@link Temporal.PlainTime}
  *
+ * The offset of a `ZonedDateTime` is kept, so both passes of a repeated hour (DST) convert correctly. An
+ * offset that does not match the time zone is ignored.
+ *
  * @param value - The `@internationalized/date` value to convert.
  *
  * @returns The matching `Temporal` value.
